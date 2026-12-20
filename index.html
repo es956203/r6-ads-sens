@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R6 ADS 靈敏度換算 · R6 ADS sensitivity converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#131416);--card:light-dark(#fff,#1c1e21);--ink:light-dark(#15171a,#ecebe6);--mute:light-dark(#5a5e63,#a2a6ab);--line:light-dark(#d6d4cd,#2d3034);--soft:light-dark(#f5f4f0,#17191b);--acc:#e0312b;--acc2:light-dark(#fde7e5,#3a1716)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Noto Sans TC",sans-serif;font-weight:700;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+:root[data-lang=en] .zh,:root:not([data-lang=en]) .en{display:none!important}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.warn{color:var(--acc);font-weight:600}
+[hidden]{display:none!important}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#15171a;color:#ecebe6;padding:32px 0 28px}
+header .wrap{position:relative}
+header h1{font-size:clamp(34px,5vw,52px);padding-inline-end:130px}
+header h1 b{color:var(--acc)}
+header .lead{margin:10px 0 18px;max-width:none;color:#c9ccd0;text-wrap:pretty}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:center;background:#23262a;border-radius:8px;padding:8px 14px;font-size:15px}
+.steps i{font-style:normal;font:700 20px "Barlow Condensed",sans-serif;color:var(--acc)}
+.steps span{color:#9ea3a8;font-size:13px}
+.lang{position:absolute;top:0;right:20px;display:flex;border:1px solid #3a3e43;border-radius:22px;overflow:hidden}
+.lang button{min-height:40px;min-width:54px;padding:0 14px;font:600 14px Inter,"Noto Sans TC",sans-serif;background:none;color:#c9ccd0;border:0;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--acc);color:#fff}
+.lang button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+</style>
+<header><div class="wrap">
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-l="zh">中文</button><button type="button" data-l="en">EN</button></div>
+  <h1><b>R6</b> <span class="zh">ADS 靈敏度換算</span><span class="en">ADS Sensitivity Converter</span></h1>
+  <p class="lead"><span class="zh">依你的 FOV 與想要的「對齊方式」，算出遊戲「進階滑鼠靈敏度」裡每個放大倍數該填的數值。</span><span class="en">Get the ADS slider value for each magnification in the game's advanced mouse settings, from your FOV and the matching method you prefer.</span></p>
+  <ol class="steps">
+    <li><i>1</i><span class="zh" style="color:inherit;font-size:inherit">填入遊戲設定</span><span class="en" style="color:inherit;font-size:inherit">Enter your settings</span> <span>FOV · <span class="zh">長寬比</span><span class="en">aspect ratio</span></span></li>
+    <li><i>2</i><span class="zh" style="color:inherit;font-size:inherit">選擇對齊方式</span><span class="en" style="color:inherit;font-size:inherit">Pick a matching point</span> <span>coefficient</span></li>
+    <li><i>3</i><span class="zh" style="color:inherit;font-size:inherit">把數字填進遊戲</span><span class="en" style="color:inherit;font-size:inherit">Enter the values in game</span> <span>1.0 / 2.5 / 3.5 / 8.0</span></li>
+  </ol>
+</div></header>
+
+<style>
+.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 16px;font-weight:600;color:var(--mute);text-decoration:none;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+@media(max-width:600px){.tabs a{padding:0 12px}}
+</style>
+<nav class="tabs" aria-label="Tabs"><div class="wrap">
+  <a href="#tool" id="t-tool"><span class="zh">換算工具</span><span class="en">Converter</span></a>
+  <a href="#coefficient" id="t-coefficient"><span class="zh">什麼是 Monitor coefficient？</span><span class="en">What is the monitor coefficient?</span></a>
+</div></nav>
+
+<div id="view-tool">
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start;gap:24px;padding-top:24px;padding-bottom:32px}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+.sec+.sec{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.sec h3{font-size:22px;display:flex;gap:10px;align-items:baseline}
+.sec h3 i{font-style:normal;color:var(--acc)}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.row{display:flex;gap:10px;align-items:center}
+.row>input[type=number]{flex:0 0 84px;text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two label{margin-top:10px}
+.modes{display:grid;gap:8px;margin-top:12px}
+.modes button{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:start;min-height:56px;padding:10px 14px;font:inherit;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);cursor:pointer}
+.modes button b{font:700 26px "Barlow Condensed",sans-serif;grid-row:span 3}
+.modes button small.gm{color:var(--ink);opacity:.8;font-weight:600;text-wrap:pretty}
+.modes button strong{font-size:15px}
+.modes button small{font-size:13px;color:var(--mute);line-height:1.35}
+.modes button[aria-pressed=true]{border-color:var(--acc);background:var(--acc2);box-shadow:inset 4px 0 0 var(--acc)}
+.modes button[aria-pressed=true] b{color:var(--acc)}
+.custom{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+.custom input{flex:0 0 110px}
+details{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<main class="wrap">
+<section class="panel" aria-label="Settings">
+  <div class="sec">
+    <h3><i>1</i><span class="zh">遊戲設定</span><span class="en">Your settings</span></h3>
+    <label for="fov"><span class="zh">視野 FOV（顯示設定）</span><span class="en">Field of view (display settings)</span></label>
+    <div class="row"><input type="range" id="fovr" min="60" max="90" step="1" value="74" aria-label="FOV"><input type="number" id="fov" min="60" max="90" step="1" value="74"></div>
+    <label for="ar"><span class="zh">螢幕長寬比</span><span class="en">Aspect ratio</span></label>
+    <select id="ar">
+      <option value="1.7777778">16:9 (1920×1080, 2560×1440)</option><option value="1.6">16:10</option><option value="1.3333333">4:3</option><option value="1.25">5:4</option><option value="2.3703704">21:9</option><option value="3.5555556">32:9</option><option value="custom" id="arcustom">自訂</option>
+    </select>
+    <div class="two" id="arc" hidden><input type="number" id="arw" value="16" min="1" aria-label="Width"><input type="number" id="arh" value="9" min="1" aria-label="Height"></div>
+  </div>
+
+  <div class="sec">
+    <h3><i>2</i><span class="zh">對齊方式</span><span class="en">Matching point</span></h3>
+    <p class="hint"><span class="zh">決定「開鏡與腰射在畫面哪個位置手感一樣」。數字越大，開鏡越快。</span><span class="en">Decides where on screen ADS feels the same as hipfire. Higher numbers make ADS faster.</span> <a href="#coefficient" style="color:var(--acc);font-weight:600"><span class="zh">看完整說明 →</span><span class="en">Read the guide →</span></a></p>
+    <div class="modes" id="chips">
+      <button type="button" data-c="0"><b>0</b><strong><span class="zh">準心一致 · 預設 50</span><span class="en">Crosshair · default 50</span></strong><small><span class="zh">壓槍、微調最穩，甩到邊緣較慢</span><span class="en">Best for recoil and micro-adjustments; slower for big flicks</span></small><small class="gm"><span class="zh">R6、Apex 的預設</span><span class="en">Default in R6 and Apex</span></small></button>
+      <button type="button" data-c="1.33"><b>1.33</b><strong><span class="zh">4:3 畫面邊緣</span><span class="en">Edge of a 4:3 screen</span></strong><small><span class="zh">介於兩者之間</span><span class="en">A middle ground</span></small><small class="gm"><span class="zh">CS2、COD、<span style="white-space:nowrap">BF 的預設</span></span><span class="en">Default in CS2, COD and BF</span></small></button>
+      <button type="button" data-c="1.78"><b>1.78</b><strong><span class="zh">16:9 畫面邊緣</span><span class="en">Edge of a 16:9 screen</span></strong><small><span class="zh">大幅甩槍一致，準心附近較快</span><span class="en">Big flicks match; faster near the crosshair</span></small><small class="gm"><span class="zh">Valorant 的預設</span><span class="en">Default in Valorant</span></small></button>
+    </div>
+    <div class="custom"><label for="c" style="margin:0;font-weight:500"><span class="zh">自訂數值</span><span class="en">Custom value</span></label><input type="number" id="c" value="1.78" min="0" max="10" step="0.01"></div>
+  </div>
+
+  <details open>
+    <summary>cm/360 <span class="zh">（選填）</span><span class="en">(optional)</span></summary>
+    <div class="two">
+      <div><label for="dpi"><span class="zh">滑鼠 DPI</span><span class="en">Mouse DPI</span></label><input type="number" id="dpi" value="800" min="1"></div>
+      <div><label for="hs"><span class="zh">水平滑鼠靈敏度</span><span class="en">Horizontal sensitivity</span></label><input type="number" id="hs" value="6" min="1"></div>
+    </div>
+  </details>
+
+  <details open>
+    <summary><span class="zh">進階（GameSettings.ini）</span><span class="en">Advanced (GameSettings.ini)</span></summary>
+    <div class="two">
+      <div><label for="xf">XFactorAiming</label><input type="number" id="xf" value="0.02" step="0.001" min="0.0001"></div>
+      <div><label for="mu">MouseSensitivity­MultiplierUnit</label><input type="number" id="mu" value="0.02" step="0.0001" min="0.000001"></div>
+    </div>
+    <p class="hint"><span class="zh">沒改過 ini 就保持 0.02。</span><span class="en">Leave at 0.02 unless you edited the ini file.</span></p>
+    <div class="two">
+      <div><label for="m10">1.0x <span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></label><input type="number" id="m10" value="0.9" step="0.001"></div>
+      <div><label for="m25">2.5x <span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></label><input type="number" id="m25" value="0.42" step="0.001"></div>
+      <div><label for="m35">3.5x <span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></label><input type="number" id="m35" value="0.30" step="0.001"></div>
+      <div><label for="m80">8.0x <span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></label><input type="number" id="m80" value="0.137" step="0.001"></div>
+    </div>
+    <p class="hint"><span class="zh">1.0x、2.5x 為 Ubisoft 官方值；3.5x、8.0x 為截圖實測值（見下方說明）。</span><span class="en">1.0x and 2.5x are Ubisoft's official values; 3.5x and 8.0x were measured from screenshots (see below).</span></p>
+  </details>
+</section>
+
+<style>
+.out h2{font-size:clamp(26px,3.4vw,34px)}
+.sum{display:flex;flex-wrap:wrap;gap:6px 20px;margin:8px 0 18px;color:var(--mute);font-size:14px}
+.sum b{color:var(--ink);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px) and (min-width:881px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 14px 14px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.card .nm{font-size:14px;color:var(--mute)}
+.card .nm b{font:700 22px "Barlow Condensed",sans-serif;color:var(--ink);margin-inline-start:4px}
+.card .big{font:700 64px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.card .gauge{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.card .gauge div{height:100%;background:var(--ink);border-radius:4px;transition:width .25s}
+.card dl{margin:4px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px}
+.card dt{color:var(--mute)}.card dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--acc);font-weight:600}
+.hipline{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.hipline b{font:700 24px "Barlow Condensed",sans-serif}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.act button{min-height:44px;padding:0 18px;font:600 15px Inter,"Noto Sans TC",sans-serif;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.act button.ghost{background:none;color:var(--ink)}
+</style>
+<section class="panel out" aria-live="polite">
+  <h2><i style="font-style:normal;color:var(--acc)">3</i> <span class="zh">填進遊戲的數值</span><span class="en">Values to enter</span></h2>
+  <p class="hint"><span class="zh">遊戲路徑：設定 → 控制 → 滑鼠瞄準靈敏度選「自訂」→ 放大倍數 1.0 / 2.5 / 3.5 / 8.0</span><span class="en">In game: Options → Controls → set Mouse Aim Sensitivity to Custom → Magnification 1.0 / 2.5 / 3.5 / 8.0</span></p>
+  <div class="sum" id="sum"></div>
+  <div class="cards" id="list"></div>
+  <div class="hipline" id="hip"></div>
+  <div class="act"><button type="button" id="copy"><span class="zh">複製數值</span><span class="en">Copy values</span></button><button type="button" class="ghost" id="reset"><span class="zh">恢復預設</span><span class="en">Reset</span></button></div>
+  <p class="hint" id="msg"></p>
+</section>
+</main>
+
+<style>
+.band{padding:0 0 32px}
+.band .panel{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:880px){.band .panel{grid-template-columns:minmax(0,1fr)}}
+.band h2{font-size:clamp(26px,3.4vw,34px)}
+.band p{max-width:70ch}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcell{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;background:var(--soft)}
+.mcell span{font-size:14px;color:var(--mute)}
+.mcell b{display:block;font:700 40px/1.1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.mcell small{font-size:12px;color:var(--mute)}
+</style>
+<section class="wrap band"><div class="panel">
+  <div>
+    <h2><span class="zh">舊制 → 新制</span><span class="en">Old → new ADS</span></h2>
+    <p class="hint"><span class="zh">若你還記得 2020 年（Y5S3）以前的單一 ADS 數值，可在這裡換成現在各倍數的數值。使用上方的 FOV 與長寬比。</span><span class="en">If you remember your single ADS value from before Y5S3 (2020), convert it to today's per-magnification values here. Uses the FOV and aspect ratio above.</span></p>
+    <label for="old"><span class="zh">舊 ADS 數值</span><span class="en">Old ADS value</span></label>
+    <input type="number" id="old" value="83" min="1">
+  </div>
+  <div>
+    <div class="mgrid" id="mig"></div>
+    <p class="hint" id="migv"></p>
+    <p class="hint"><span class="zh">公式：新值 = 舊值 × ADSMultiplier ÷ FOVAdjustment。舊制 ADSMultiplier 1.0x 0.6、2.5x 0.42 為官方值，3.5x 沿用 0.30；8.0x 的 0.173 為內插估計，結果僅供參考。</span><span class="en">Formula: new = old × ADSMultiplier ÷ FOVAdjustment. Old ADSMultipliers 0.6 (1.0x) and 0.42 (2.5x) are official, 3.5x reuses 0.30; 0.173 for 8.0x is an interpolated estimate, so treat that result as a starting point.</span></p>
+  </div>
+</div></section>
+
+<style>
+.learn{background:var(--card);border-top:1px solid var(--line);padding:36px 0 44px}
+.learn h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:10px}
+.learn .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:880px){.learn .cols{grid-template-columns:minmax(0,1fr)}}
+.learn p{max-width:68ch}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:start}
+th{color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:13.5px;line-height:1.55}
+.learn a{color:var(--acc)}
+</style>
+<section class="learn"><div class="wrap">
+  <div class="cols">
+    <div>
+      <h2><span class="zh">計算方式</span><span class="en">The math</span></h2>
+<pre class="zh">開鏡 FOV  = FOV × FOV倍率
+FOVAdj    = tan(開鏡FOV/2) ÷ tan(FOV/2)
+目標倍率  = atan(c·tan(開鏡FOV/2)) ÷ atan(c·tan(FOV/2))
+            （c = 0 時 = FOVAdj）
+滑桿數值  = 目標倍率 ÷ (XFactorAiming × FOVAdj)
+cm/360    = 914.4 ÷ (DPI × 靈敏度 × 0.00572958 × MSMU/0.02)</pre>
+<pre class="en">ADS FOV   = FOV × FOV multiplier
+FOVAdj    = tan(ADS FOV/2) ÷ tan(FOV/2)
+target    = atan(c·tan(ADS FOV/2)) ÷ atan(c·tan(FOV/2))
+            (c = 0 → target = FOVAdj)
+slider    = target ÷ (XFactorAiming × FOVAdj)
+cm/360    = 914.4 ÷ (DPI × sens × 0.00572958 × MSMU/0.02)</pre>
+      <p class="hint"><span class="zh">遊戲的開鏡倍率 = 滑桿 × XFactorAiming × FOVAdj，所以預設 50 就是 coefficient 0。水平 FOV 超過 150° 時（超寬螢幕），垂直 FOV 改為 2·atan(tan 75° ÷ 長寬比)。</span><span class="en">The game's ADS multiplier is slider × XFactorAiming × FOVAdj, so the default of 50 equals coefficient 0. If horizontal FOV exceeds 150° (ultrawide), vertical FOV becomes 2·atan(tan 75° ÷ aspect ratio).</span></p>
+    </div>
+    <div>
+      <h2><span class="zh">倍率資料來源</span><span class="en">Data sources</span></h2>
+      <div class="scroll"><table>
+        <thead><tr><th><span class="zh">倍數</span><span class="en">Scope</span></th><th><span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></th><th><span class="zh">來源</span><span class="en">Source</span></th><th><span class="zh">FOV <span class="tfov">74</span> 實際放大</span><span class="en">Zoom at FOV <span class="tfov">74</span></span></th></tr></thead>
+        <tbody>
+          <tr><td>1.0x</td><td class="n">0.90</td><td><span class="zh">Ubisoft 官方</span><span class="en">Ubisoft (official)</span></td><td class="n tz">1.15×</td></tr>
+          <tr><td>2.5x</td><td class="n">0.42</td><td><span class="zh">Ubisoft 官方</span><span class="en">Ubisoft (official)</span></td><td class="n tz">2.71×</td></tr>
+          <tr><td>3.5x</td><td class="n">0.30</td><td><span class="zh">截圖實測，兩把槍</span><span class="en">Measured, two guns</span></td><td class="n tz">3.84×</td></tr>
+          <tr><td>8.0x</td><td class="n">0.137</td><td><span class="zh">截圖實測，三次</span><span class="en">Measured, three times</span></td><td class="n tz">8.50×</td></tr>
+        </tbody>
+      </table></div>
+      <p class="hint"><span class="zh">實測方式：FOV 74、2560×1440，在射擊場對同一張靶紙截腰射與開鏡畫面，比對靶環半徑。</span><span class="en">Measured at FOV 74, 2560×1440: hipfire and ADS screenshots of the same range target, comparing ring radii.</span> <a href="https://www.ubisoft.com/en-ca/game/rainbow-six/siege/news-updates/3IMlDGlaRFgdvQNq3BOSFv/guide-to-ads-sensitivity-in-y5s3"><span class="zh">Ubisoft ADS 指南</span><span class="en">Ubisoft ADS guide</span></a> · <a href="https://www.mouse-sensitivity.com/forums/topic/4704-conversion-method-guide-and-other-faqs/"><span class="zh">換算方法說明</span><span class="en">Conversion method guide</span></a></p>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<style>
+#view-coefficient{padding:28px 0 48px}
+.g>*{scroll-margin-top:64px}
+.g{display:grid;gap:22px}
+.g .panel h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:8px}
+.g p{max-width:70ch;margin:8px 0}
+.ghead h2{font-size:clamp(32px,4.6vw,46px)}
+.ghead .lead{font-size:18px;max-width:62ch}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:880px){.split{grid-template-columns:minmax(0,1fr)}}
+#scr{width:100%;height:auto;display:block}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.pick button{min-height:44px;padding:0 16px;font:600 15px Inter,"Noto Sans TC",sans-serif;border:1px solid var(--line);border-radius:22px;background:var(--soft);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:700px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.opt b{font:700 30px/1 "Barlow Condensed",sans-serif}
+.opt strong{font-size:15px}
+.opt p{font-size:14px;margin:0;color:var(--mute)}
+.opt.on{border-color:var(--acc);box-shadow:inset 0 4px 0 var(--acc)}
+.opt ul{margin:4px 0 0;padding:0;list-style:none;font-size:13px;display:grid;grid-template-columns:auto auto;gap:2px 10px;color:var(--mute)}
+.opt ul b{color:var(--ink);font:600 13px Inter,sans-serif;text-align:end}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:12px 0}
+@media(max-width:600px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--soft);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.vs span{font-size:15px}
+.vs em{font:700 48px/1 "Barlow Condensed",sans-serif;font-style:normal;color:var(--acc);grid-row:span 2}
+.vs small{color:var(--mute);font-size:13px}
+.pos{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.pos li{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:baseline}
+.pos b{font:700 24px "Barlow Condensed",sans-serif;color:var(--acc)}
+.land{display:grid;gap:10px;margin-top:12px}
+.lrow{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:14px}
+.lrow .lab{line-height:1.3}.lrow .lab small{display:block;color:var(--mute);font-size:12px}
+.ltrack{position:relative;height:34px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.ltrack .ch{position:absolute;left:8px;top:50%;width:14px;height:14px;margin-top:-7px;border:2px solid var(--ink);border-radius:50%}
+.ltrack .line{position:absolute;left:15px;top:50%;height:2px;margin-top:-1px;background:var(--mute);opacity:.5}
+.k{display:inline-block;width:12px;height:12px;vertical-align:-1px}
+.k.t,.ltrack .t{background:#2e9e5b;border-radius:50%}
+.k.x,.ltrack .x{background:var(--acc);clip-path:polygon(20% 0,50% 30%,80% 0,100% 20%,70% 50%,100% 80%,80% 100%,50% 70%,20% 100%,0 80%,30% 50%,0 20%)}
+.ltrack .t,.ltrack .x{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;transition:left .25s}
+.lrow .v{font-weight:600;text-align:end}
+@media(max-width:600px){.lrow{grid-template-columns:minmax(0,1fr) 80px}.lrow .ltrack{grid-column:1/-1;grid-row:2}}
+.sub{font-size:20px;margin:18px 0 2px}
+.gfovbox{max-width:440px;margin-top:6px}
+.gfovbox label{margin:0 0 4px}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin-top:14px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
+</style>
+<div id="view-coefficient" hidden><div class="wrap g">
+
+  <div class="ghead">
+    <h2><span class="zh">開鏡靈敏度該設多少？</span><span class="en">How fast should ADS be?</span></h2>
+    <p class="lead"><span class="zh">本頁圖表都用這個 FOV，不影響換算工具。</span><span class="en">This page uses this FOV; the converter is unaffected.</span></p>
+    <div class="gfovbox"><label for="gfovn">FOV</label><div class="row"><input type="range" id="gfovr" min="60" max="90" step="1" value="74" aria-label="FOV"><input type="number" id="gfovn" min="60" max="90" step="1" value="74"></div></div>
+  </div>
+
+  <section class="panel">
+    <h2><span class="zh">1. 為什麼答案不只一個</span><span class="en">1. Why there's more than one answer</span></h2>
+    <p class="zh">開鏡畫面放大，靈敏度一定要調低。2.5x 把畫面放大約 <span class="gmag2">2.7</span> 倍，不調低的話，同樣的滑鼠移動，準心在畫面上會跑 <span class="gmag2">2.7</span> 倍遠。</p>
+    <p class="zh">但腰射畫面越往邊緣被拉得越長（下圖從頭頂往下看），所以整個畫面不可能都跟腰射一樣。想讓每個倍鏡的手感都一致，就要在畫面上<b>選一個位置</b>，讓每個倍鏡都在那裡跟腰射對齊。</p>
+    <p class="en">ADS zooms in, so it must be slower. The 2.5x scope magnifies the image about <span class="gmag2">2.7</span>×, so without lowering it the same mouse movement sends the crosshair <span class="gmag2">2.7</span>× as far across the screen.</p>
+    <p class="en">But the hipfire image is stretched more toward the edge (top-down view below), so the whole screen can never match hipfire. To make every scope feel consistent, you <b>pick one spot</b> on screen and match every scope to hipfire there.</p>
+    <svg id="gtop" viewBox="0 0 640 270" role="img" aria-label="Top-down view of equal turning angles hitting a flat screen" style="width:100%;max-width:620px;height:auto;display:block;margin:4px auto"></svg>
+    <p class="hint"><span class="zh">每格都轉同樣角度，打到螢幕上中間短、邊緣長。</span><span class="en">Every step is the same turn, yet it lands short in the middle and long at the edge.</span></p>
+
+    <div class="vs">
+      <div><span class="zh"><b>準心附近</b>跟腰射一樣</span><span class="en"><b>Near the crosshair</b> matches hipfire</span><em class="gv0">50</em><small><span class="zh">2.5x 要填</span><span class="en">set 2.5x to</span></small></div>
+      <div><span class="zh"><b>螢幕邊緣</b>跟腰射一樣</span><span class="en"><b>Screen edge</b> matches hipfire</span><em class="gv178">67</em><small><span class="zh">2.5x 要填</span><span class="en">set 2.5x to</span></small></div>
+    </div>
+  </section>
+
+  <section class="panel split">
+    <div>
+      <h2><span class="zh">2. 這個位置就是 0、1.33、1.78</span><span class="en">2. That spot is 0, 1.33 or 1.78</span></h2>
+      <p class="zh">從準心往右量，準心到螢幕上緣＝1：</p>
+      <p class="en">Measured right from the crosshair; crosshair to top edge = 1:</p>
+      <ul class="pos">
+        <li><b>0</b><span class="zh">準心本身</span><span class="en">The crosshair itself</span></li>
+        <li><b>1.33</b><span class="zh">4:3 畫面邊緣</span><span class="en">Edge of a 4:3 screen</span></li>
+        <li><b>1.78</b><span class="zh">你螢幕的最右邊（16:9）</span><span class="en">Far right of your 16:9 screen</span></li>
+      </ul>
+      <div class="pick" id="gpick">
+        <button type="button" data-g="0">0</button><button type="button" data-g="1.33">1.33</button><button type="button" data-g="1.78">1.78</button>
+      </div>
+    </div>
+    <svg id="scr" viewBox="0 0 640 360" role="img" aria-label="Positions of 0, 1.33 and 1.78 on screen"></svg>
+  </section>
+
+  <section class="panel">
+    <h2><span class="zh">3. 實際差多少</span><span class="en">3. What it means in a fight</span></h2>
+    <p class="zh">開鏡時用腰射的手感甩向右邊的敵人，準心會停在哪：</p>
+    <p class="en">Scoped in, you flick at an enemy on the right with hipfire muscle memory. Where does the crosshair stop?</p>
+    <div class="pick" id="gpick2">
+      <button type="button" data-g="0">0</button><button type="button" data-g="1.33">1.33</button><button type="button" data-g="1.78">1.78</button>
+    </div>
+    <div class="pick" id="spick"></div>
+    <div class="land" id="err"></div>
+    <p class="hint"><span class="k t"></span> <span class="zh">敵人位置</span><span class="en">Enemy</span>　<span class="k x"></span> <span class="zh">準心停下的位置</span><span class="en">Where the crosshair stops</span></p>
+  </section>
+
+  <section class="panel">
+    <h2><span class="zh">4. 怎麼選</span><span class="en">4. Which one to pick</span></h2>
+    <div class="opts" id="gopts"></div>
+    <p class="zh">進射擊場試幾分鐘，順手的就是對的；中間值也可以。</p>
+    <p class="en">Try them in the shooting range and keep what feels right; values in between work too.</p>
+    <a class="back" href="#tool"><span class="zh">回到換算工具 →</span><span class="en">Back to the converter →</span></a>
+  </section>
+
+</div></div>
+
+<script>
+{
+const SC=[['1.0x','m10',.9,.6],['2.5x','m25',.42,.42],['3.5x','m35',.30,.30],['8.0x','m80',.137,.173]];
+const YAW=0.00572957795, D=Math.PI/180;
+const $=i=>document.getElementById(i);
+const num=(i,d)=>{const v=parseFloat($(i).value);return isFinite(v)?v:d};
+const DEF={fov:74,ar:'1.7777778',arw:16,arh:9,c:1.78,xf:0.02,dpi:800,hs:6,mu:0.02,m10:.9,m25:.42,m35:.30,m80:.137,old:83};
+let rows=[], es=1, gc=1.78, lang='zh';
+try{const s=localStorage.getItem('r6sens-lang');if(s==='en'||s==='zh')lang=s}catch(e){}
+const T=(z,e)=>lang==='en'?e:z;
+const sc=n=>n.replace('x','');
+
+function aspect(){return $('ar').value==='custom'?Math.max(num('arw',16),.01)/Math.max(num('arh',9),.01):parseFloat($('ar').value)}
+const ratio=(c,ta,th)=>c===0?ta/th:Math.atan(c*ta)/Math.atan(c*th);
+
+function setLang(l){
+  lang=l; const r=document.documentElement; r.dataset.lang=l; r.lang=l==='en'?'en':'zh-Hant';
+  document.title=T('R6 ADS 靈敏度換算','R6 ADS Sensitivity Converter');
+  $('arcustom').textContent=T('自訂','Custom');
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  try{localStorage.setItem('r6sens-lang',l)}catch(e){}
+  calc();
+}
+
+function calc(){
+  const fovIn=Math.min(Math.max(num('fov',74),1),179), ar=aspect(), c=Math.max(num('c',1.78),0), xf=num('xf',.02);
+  let v=fovIn*D, h=2*Math.atan(Math.tan(v/2)*ar), capped=false;
+  if(h>150*D){v=2*Math.atan(Math.tan(75*D)/ar);h=150*D;capped=true}
+  const dpi=num('dpi',800), hs=num('hs',6), mu=num('mu',.02), old=num('old',83);
+  const hipCm=360/(dpi*YAW*hs*(mu/0.02))*2.54, th=Math.tan(v/2);
+  const mg=[];
+  rows=SC.map(([n,id,d,am])=>{
+    const m=Math.min(Math.max(num(id,d),.001),1), s=v*m, ta=Math.tan(s/2), adj=ta/th;
+    const t=ratio(c,ta,th), ex=t/(xf*adj), r=Math.max(1,Math.round(ex)), eff=r*xf*adj;
+    mg.push({n,v:am/adj*old,est:n==='8.0x'});
+    return {n,m,ta,sfov:s/D,ex,r,t,eff,mag:th/ta,err:(eff/t-1)*100,cm:hipCm/eff};
+  });
+  $('sum').innerHTML=`<span>${T('垂直 FOV','Vertical FOV')} <b>${(v/D).toFixed(1)}°</b></span><span>${T('水平 FOV','Horizontal FOV')} <b>${(h/D).toFixed(1)}°</b></span><span>coefficient <b>${c.toFixed(2)}</b></span>`+(capped?`<span class="warn">${T('水平 FOV 超過 150°，已改用修正後的垂直 FOV','Horizontal FOV is over 150°, so the corrected vertical FOV is used')}</span>`:'');
+  const mx=Math.max(100,...rows.map(o=>o.ex));
+  $('list').innerHTML=rows.map(o=>`<div class="card"><div class="nm">${T('放大倍數','Magnification')}<b>${sc(o.n)}</b></div><div class="big">${o.r}</div><div class="gauge"><div style="width:${(o.r/mx*100).toFixed(1)}%"></div></div><dl><dt>${T('精確值','Exact')}</dt><dd>${o.ex.toFixed(2)}</dd><dt>${T('實際放大','Zoom')}</dt><dd>${o.mag.toFixed(2)}×</dd><dt>${T('開鏡倍率','ADS multiplier')}</dt><dd>×${o.eff.toFixed(3)}</dd><dt>cm/360</dt><dd>${o.cm.toFixed(1)}</dd></dl>${Math.abs(o.err)>1?`<div class="note">${T('取整誤差','Rounding error')} ${o.err>0?'+':''}${o.err.toFixed(1)}%</div>`:''}${o.eff>1?`<div class="note">${T('倍率 &gt; 1，遊戲可能封頂','Multiplier &gt; 1, the game may cap it')}</div>`:''}${o.r>200?`<div class="note">${T('超過滑桿上限','Above the slider maximum')}</div>`:''}</div>`).join('');
+  $('hip').innerHTML=`<span>${T('腰射','Hipfire')}</span><b>${hipCm.toFixed(1)} cm/360</b><span class="hint" style="margin:0">${dpi} DPI · ${T('靈敏度','sens')} ${hs} · eDPI ${Math.round(dpi*hs)}</span>`;
+  $('mig').innerHTML=mg.map(o=>`<div class="mcell"><span>${T('放大倍數','Magnification')} ${sc(o.n)}</span><b>${Math.round(o.v)}</b><small>${o.v.toFixed(1)}${o.est?T(' · 估計',' · estimate'):''}</small></div>`).join('');
+  $('migv').textContent=T(`依 FOV ${(v/D).toFixed(1)}°、舊 ADS ${old} 計算`,`At FOV ${(v/D).toFixed(1)}°, old ADS ${old}`);
+  document.querySelectorAll('.tfov').forEach(e=>e.textContent=String(+fovIn.toFixed(1)));
+  document.querySelectorAll('.tz').forEach((e,i)=>{if(rows[i])e.textContent=rows[i].mag.toFixed(2)+'×'});
+  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(parseFloat(b.dataset.c)-c)<.006));
+  document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(parseFloat(b.dataset.g)-gc)<.006));
+  const gf=Math.min(Math.max(num('gfovn',74),1),179); let gvv=gf*D, gh=2*Math.atan(Math.tan(gvv/2)*ar); if(gh>150*D){gvv=2*Math.atan(Math.tan(75*D)/ar);gh=150*D}
+  const gth=Math.tan(gvv/2), grows=SC.map(([n,id,d])=>{const m=Math.min(Math.max(num(id,d),.001),1), ta=Math.tan(gvv*m/2);return {n,m,ta,mag:gth/ta}});
+  document.querySelectorAll('.gfov').forEach(e=>e.textContent=gf.toFixed(0));
+  document.querySelectorAll('.gmag').forEach(e=>e.textContent=grows[1].mag.toFixed(2));
+  document.querySelectorAll('.gmag2').forEach(e=>e.textContent=grows[1].mag.toFixed(1));
+  const sl=(o,cc)=>Math.round(ratio(cc,o.ta,gth)/(xf*(o.ta/gth)));
+  document.querySelectorAll('.gv0').forEach(e=>e.textContent=sl(grows[1],0));
+  document.querySelectorAll('.gv178').forEach(e=>e.textContent=sl(grows[1],1.7778));
+  const OPT=[[0,T('準心附近一致','Crosshair match'),T('壓槍、微調最穩；甩到邊緣會不夠。遊戲預設。','Best for recoil and small corrections; edge flicks fall short. Game default.')],[1.33,T('折衷','Middle ground'),T('兩邊都只差一點。','A little off at both ends.')],[1.78,T('螢幕邊緣一致','Edge match'),T('甩到邊緣剛好；準心附近偏快。','Edge flicks land; fast near the crosshair.')]];
+  $('gopts').innerHTML=OPT.map(([cc,t,d])=>`<div class="opt${Math.abs(cc-gc)<.006?' on':''}"><b>${cc}</b><strong>${t}</strong><p>${d}</p><ul>${grows.map(o=>`<li>${o.n}</li><b>${sl(o,cc)}</b>`).join('')}</ul></div>`).join('');
+  $('spick').innerHTML=rows.map((o,i)=>`<button type="button" data-s="${i}" aria-pressed="${i===es}">${o.n}</button>`).join('');
+
+  drawTop(gh/2);
+  drawErr(grows[es],gc,gth);
+  draw(gc);
+}
+
+function drawTop(hh){
+  const ink=getComputedStyle(document.body).color, red='#e0312b', N=4, cx=320, Y=40, HW=270, d=HW/Math.tan(hh), cy=Y+d;
+  const xs=[];for(let k=-N;k<=N;k++)xs.push(cx+HW*Math.tan(hh*k/N)/Math.tan(hh));
+  let s='';
+  xs.forEach(x=>{s+=`<line x1="${cx}" y1="${cy.toFixed(1)}" x2="${x.toFixed(1)}" y2="${Y}" stroke="${ink}" stroke-opacity=".35"/>`});
+  for(let i=0;i<2*N;i++)s+=`<line x1="${xs[i].toFixed(1)}" y1="${Y}" x2="${xs[i+1].toFixed(1)}" y2="${Y}" stroke="${i%2?ink:red}" stroke-opacity="${i%2?.35:1}" stroke-width="10"/>`;
+  const r=60, step=hh/N, arc=(a0,a1,col)=>{const p=a=>[(cx+r*Math.sin(a)).toFixed(1),(cy-r*Math.cos(a)).toFixed(1)];const[a,b]=[p(a0),p(a1)];return `<path d="M${a[0]},${a[1]} A${r},${r} 0 0 1 ${b[0]},${b[1]}" fill="none" stroke="${col}" stroke-width="3"/>`};
+  s+=arc(0,step,red)+arc(hh-step,hh,red);
+  const lab=(a,t)=>{const x=cx+(r+18)*Math.sin(a),y=cy-(r+18)*Math.cos(a);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" fill="${red}" font-size="13" font-weight="600">${t}</text>`};
+  s+=lab(step/2,(step/D).toFixed(1)+'°')+lab(hh-step/2,(step/D).toFixed(1)+'°');
+  const w0=xs[N+1]-xs[N], w1=xs[2*N]-xs[2*N-1];
+  s+=`<text x="${((xs[N]+xs[N+1])/2).toFixed(1)}" y="${Y-12}" text-anchor="middle" fill="${ink}" font-size="13">${T('短','short')}</text><text x="${((xs[2*N-1]+xs[2*N])/2).toFixed(1)}" y="${Y-12}" text-anchor="middle" fill="${red}" font-size="14" font-weight="600">${T('長','long')} ×${(w1/w0).toFixed(1)}</text>`;
+  s+=`<text x="${(xs[0]-6).toFixed(1)}" y="${Y+4}" text-anchor="end" fill="${ink}" opacity=".7" font-size="13">${T('螢幕','screen')}</text>`;
+  s+=`<circle cx="${cx}" cy="${cy.toFixed(1)}" r="8" fill="${ink}"/><text x="${cx}" y="${(cy+26).toFixed(1)}" text-anchor="middle" fill="${ink}" font-size="13">${T('你（腰射）','you (hipfire)')}</text>`;
+  $('gtop').setAttribute('viewBox',`0 0 640 ${Math.ceil(cy+40)}`);
+  $('gtop').innerHTML=s;
+}
+
+function drawErr(o,c,th){
+  const k=ratio(c,o.ta,th);
+  const pts=[[72,.1,T('緊貼準心','Right next to the crosshair'),''],[180,.25,T('離準心很近','Very close'),''],[360,.5,T('中等距離','Medium distance'),''],[720,1,T('較遠','Far'),T('＝準心到螢幕上緣','= crosshair to top edge')],[1280,1.7778,T('最遠','Farthest'),T('螢幕最右邊','far right of the screen')]];
+  const res=pts.map(([px,x,a,b])=>{const need=(Math.atan(x*o.ta)/k)/Math.atan(x*th);return {px,a,b,land:1/need}});
+  $('err').innerHTML=res.map(r=>{const e=(r.land-1)*100, pos=p=>`calc(15px + ${(p/1.6*100).toFixed(1)}% - ${(p/1.6*23).toFixed(1)}px)`;
+    const txt=Math.abs(e)<2?T('剛好','On target'):(e>0?T('過頭 ','Over '):T('不夠 ','Short '))+Math.abs(e).toFixed(0)+'%';
+    return `<div class="lrow"><span class="lab">${T('右邊','Right')} ${r.px} px<small>${r.a}${r.b?' '+r.b:''}</small></span><div class="ltrack"><i class="ch"></i><i class="line" style="width:calc(${(Math.max(r.land,1)/1.6*100).toFixed(1)}% - ${(Math.max(r.land,1)/1.6*23).toFixed(1)}px)"></i><i class="t" style="left:${pos(1)}"></i><i class="x" style="left:${pos(Math.min(r.land,1.58))}"></i></div><span class="v" style="color:${Math.abs(e)<2?'#2e9e5b':'var(--acc)'}">${txt}</span></div>`}).join('');
+}
+
+function draw(c){
+  const W=640,H=360,cx=W/2,cy=H/2,hh=130,hw=hh*16/9, ink=getComputedStyle(document.body).color, red='#e0312b';
+  const tick=(x,lab,sub,col,dy,dash)=>`<line x1="${x}" y1="${cy-hh}" x2="${x}" y2="${cy+hh}" stroke="${col}" stroke-width="2" ${dash?'stroke-dasharray="6 5"':''}/><text x="${x}" y="${cy-hh-12-dy}" text-anchor="middle" fill="${col}" font-size="14" font-weight="600">${lab}</text><text x="${x}" y="${cy+hh+20+dy}" text-anchor="middle" fill="${ink}" opacity=".65" font-size="12">${sub}</text>`;
+  const xc=cx+Math.min(c,16/9*1.08)*hh;
+  $('scr').innerHTML=`<rect x="${cx-hw}" y="${cy-hh}" width="${hw*2}" height="${hh*2}" fill="${ink}" fill-opacity=".03" stroke="${ink}" stroke-opacity=".4" stroke-width="2" rx="4"/>
+  <rect x="${cx-hh*4/3}" y="${cy-hh}" width="${hh*8/3}" height="${hh*2}" fill="${ink}" fill-opacity=".05"/>
+  <line x1="${cx}" y1="${cy}" x2="${cx+hw}" y2="${cy}" stroke="${ink}" stroke-opacity=".25"/>
+  <line x1="${cx-10}" y1="${cy}" x2="${cx+10}" y2="${cy}" stroke="${ink}" stroke-width="2"/><line x1="${cx}" y1="${cy-10}" x2="${cx}" y2="${cy+10}" stroke="${ink}" stroke-width="2"/>
+  <line x1="${cx-hw-12}" y1="${cy}" x2="${cx-hw-12}" y2="${cy-hh}" stroke="${ink}" stroke-opacity=".5"/><text x="${cx-hw-18}" y="${cy-hh/2+4}" text-anchor="end" fill="${ink}" opacity=".65" font-size="12">1</text>
+  ${tick(cx+hh*4/3,'1.33',T('4:3 邊緣','4:3 edge'),ink,0,1)}${tick(cx+hw,'1.78',T('16:9 邊緣','16:9 edge'),ink,0,1)}
+  ${c>0?tick(xc,'c = '+c.toFixed(2),T('目前選擇','selected'),red,18,0):`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="${red}" stroke-width="3"/><text x="${cx}" y="${cy-hh-30}" text-anchor="middle" fill="${red}" font-size="14" font-weight="600">${T('c = 0：準心','c = 0: crosshair')}</text>`}`;
+}
+
+$('fovr').addEventListener('input',()=>{$('fov').value=$('fovr').value;calc()});
+$('fov').addEventListener('input',()=>{$('fovr').value=$('fov').value;calc()});
+$('gfovr').addEventListener('input',()=>{$('gfovn').value=$('gfovr').value;calc()});
+$('gfovn').addEventListener('input',()=>{$('gfovr').value=$('gfovn').value;calc()});
+$('ar').addEventListener('change',()=>{$('arc').hidden=$('ar').value!=='custom';calc()});
+['arw','arh','c','xf','dpi','hs','mu','m10','m25','m35','m80','old'].forEach(i=>$(i).addEventListener('input',calc));
+document.addEventListener('click',e=>{const l=e.target.closest('button[data-l]');if(l){setLang(l.dataset.l);return}const b=e.target.closest('button[data-c]');if(b){$('c').value=b.dataset.c;calc();return}const g=e.target.closest('button[data-g]');if(g){gc=parseFloat(g.dataset.g);calc();return}const s=e.target.closest('button[data-s]');if(s){es=+s.dataset.s;calc()}});
+function route(){const g=location.hash==='#coefficient';$('view-tool').hidden=g;$('view-coefficient').hidden=!g;$('t-tool').setAttribute('aria-current',g?'false':'page');$('t-coefficient').setAttribute('aria-current',g?'page':'false');if(!g&&location.hash==='#tool'||g)scrollTo(0,0);calc()}
+addEventListener('hashchange',route);
+$('reset').addEventListener('click',()=>{for(const k in DEF)$(k).value=DEF[k];$('fovr').value=DEF.fov;$('arc').hidden=true;calc();$('msg').textContent=T('已恢復預設','Defaults restored')});
+$('copy').addEventListener('click',async()=>{
+  const t=`R6 ADS | FOV ${$('fov').value} | coefficient ${num('c',1.78).toFixed(2)}\n`+rows.map(o=>`${T('放大倍數','Magnification')} ${sc(o.n)}: ${o.r}`).join('\n');
+  try{await navigator.clipboard.writeText(t);$('msg').textContent=T('已複製','Copied')}catch(e){$('msg').textContent=T('無法複製，請手動記下：','Copy blocked, note these down: ')+t.replace(/\n/g,' / ')}
+});
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',calc)}catch(e){}
+addEventListener('DOMContentLoaded',()=>{$('fovr').value=$('fov').value;$('gfovr').value=$('gfovn').value;$('arc').hidden=$('ar').value!=='custom'});
+setLang(lang);
+route();
+}
+</script>
+</body>
+</html>
