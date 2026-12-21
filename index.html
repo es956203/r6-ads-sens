@@ -60,6 +60,7 @@ header .lead{margin:10px 0 18px;max-width:none;color:#c9ccd0;text-wrap:pretty}
 <nav class="tabs" aria-label="Tabs"><div class="wrap">
   <a href="#tool" id="t-tool"><span class="zh">換算工具</span><span class="en">Converter</span></a>
   <a href="#coefficient" id="t-coefficient"><span class="zh">什麼是 Monitor coefficient？</span><span class="en">What is the monitor coefficient?</span></a>
+  <a href="#example" id="t-example"><span class="zh">計算範例</span><span class="en">Worked example</span></a>
 </div></nav>
 
 <div id="view-tool">
@@ -360,6 +361,35 @@ cm/360    = 914.4 ÷ (DPI × sens × 0.00572958 × MSMU/0.02)</pre>
 
 </div></div>
 
+<style>
+#view-example{padding:28px 0 48px}
+.exg{max-width:900px}
+.exg pre{margin:10px 0 0;white-space:pre-wrap}
+.exset{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:8px}
+.exset b{color:var(--ink)}
+.exres{display:flex;align-items:baseline;gap:12px;margin-top:12px}
+.exres b{font:700 56px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+</style>
+<div id="view-example" hidden><div class="wrap g exg">
+
+  <div class="ghead">
+    <h2><span class="zh">計算範例</span><span class="en">Worked example</span></h2>
+    <p class="lead"><span class="zh">用換算工具目前的設定，一步一步算出一個倍鏡該填的數字。改工具裡的設定，這裡的數字會跟著變。</span><span class="en">Step by step, using the converter's current settings. Change the settings there and the numbers here follow.</span></p>
+    <div class="exset" id="exset"></div>
+    <div class="pick" id="expick"></div>
+  </div>
+
+  <section class="panel"><h2><span class="zh">1. 算出開鏡時的 FOV</span><span class="en">1. The FOV when scoped</span></h2><div id="ex1"></div></section>
+  <section class="panel"><h2><span class="zh">2. 算出畫面實際放大幾倍</span><span class="en">2. How much the image is magnified</span></h2><div id="ex2"></div></section>
+  <section class="panel"><h2><span class="zh">3. 依 coefficient 算出開鏡該有的倍率</span><span class="en">3. The ADS multiplier the coefficient asks for</span></h2><div id="ex3"></div></section>
+  <section class="panel"><h2><span class="zh">4. 換算成遊戲滑桿數值</span><span class="en">4. Converting to the in-game slider</span></h2><div id="ex4"></div></section>
+  <section class="panel"><h2><span class="zh">驗算</span><span class="en">Check</span></h2><div id="ex5"></div></section>
+  <section class="panel"><h2><span class="zh">對照：coefficient 0</span><span class="en">Compare: coefficient 0</span></h2><div id="ex6"></div>
+    <a class="back" href="#tool"><span class="zh">回到換算工具 →</span><span class="en">Back to the converter →</span></a>
+  </section>
+
+</div></div>
+
 <script>
 {
 const SC=[['1.0x','m10',.9,.6],['2.5x','m25',.42,.42],['3.5x','m35',.30,.30],['8.0x','m80',.137,.173]];
@@ -367,7 +397,7 @@ const YAW=0.00572957795, D=Math.PI/180;
 const $=i=>document.getElementById(i);
 const num=(i,d)=>{const v=parseFloat($(i).value);return isFinite(v)?v:d};
 const DEF={fov:74,ar:'1.7777778',arw:16,arh:9,c:1.78,xf:0.02,dpi:800,hs:6,mu:0.02,m10:.9,m25:.42,m35:.30,m80:.137,old:83};
-let rows=[], es=1, gc=1.78, lang='zh';
+let rows=[], es=1, gc=1.78, ei=1, lang='zh';
 try{const s=localStorage.getItem('r6sens-lang');if(s==='en'||s==='zh')lang=s}catch(e){}
 const T=(z,e)=>lang==='en'?e:z;
 const sc=n=>n.replace('x','');
@@ -422,6 +452,24 @@ function calc(){
   drawTop(gh/2);
   drawErr(grows[es],gc,gth);
   draw(gc);
+  drawEx(v,c,xf,hipCm,ar);
+}
+
+function drawEx(v,c,xf,hipCm,ar){
+  const o=rows[ei], th=Math.tan(v/2), ta=o.ta, adj=ta/th, vd=v/D, sf=vd*o.m, f=(x,n=4)=>x.toFixed(n), cs=c.toFixed(2), Z=lang!=='en';
+  $('expick').innerHTML=rows.map((r,i)=>`<button type="button" data-x="${i}" aria-pressed="${i===ei}">${r.n}</button>`).join('');
+  $('exset').innerHTML=`<span>${T('垂直 FOV','Vertical FOV')} <b>${+vd.toFixed(2)}°</b></span><span>${T('長寬比','Aspect ratio')} <b>${ar.toFixed(2)}</b></span><span>coefficient <b>${cs}</b></span><span>XFactorAiming <b>${xf}</b></span><span>${o.n} ${T('FOV 倍率','FOV multiplier')} <b>${o.m}</b></span>`;
+  $('ex1').innerHTML=`<p>${T(`${o.n} 倍鏡的 FOV 倍率是 ${o.m}，開鏡 FOV 就是把你的 FOV 乘上這個倍率：`,`The ${o.n} scope's FOV multiplier is ${o.m}, so the scoped FOV is your FOV times that:`)}</p><pre>${T('開鏡 FOV','ADS FOV')} = ${+vd.toFixed(2)}° × ${o.m} = ${sf.toFixed(2)}°</pre>`;
+  $('ex2').innerHTML=`<p>${T('畫面大小跟 tan(FOV ÷ 2) 成反比，所以先算兩個 tan 值：','Image size is inversely proportional to tan(FOV ÷ 2), so first the two tangents:')}</p><pre>${T('腰射','Hipfire')}  tan(${+vd.toFixed(2)}° ÷ 2) = tan(${(vd/2).toFixed(2)}°) = ${f(th)}\n${T('開鏡','ADS')}  tan(${sf.toFixed(2)}° ÷ 2) = tan(${(sf/2).toFixed(2)}°) = ${f(ta)}\n\nFOVAdj = ${f(ta)} ÷ ${f(th)} = ${f(adj)}</pre><p>${T(`反過來 ${f(th)} ÷ ${f(ta)} = ${o.mag.toFixed(2)}，也就是開 ${o.n} 時，畫面實際放大 ${o.mag.toFixed(2)} 倍。`,`Flipped, ${f(th)} ÷ ${f(ta)} = ${o.mag.toFixed(2)}: the ${o.n} scope magnifies the image ${o.mag.toFixed(2)}×.`)}</p>`;
+  let t;
+  if(c===0){t=adj;$('ex3').innerHTML=`<p>${T('coefficient 0 代表在準心對齊，目標倍率就直接等於 FOVAdj：','Coefficient 0 matches at the crosshair, so the target multiplier is simply FOVAdj:')}</p><pre>${T('目標倍率','target')} = ${f(adj)}</pre>`}
+  else{const a1=Math.atan(c*ta),a2=Math.atan(c*th);t=a1/a2;
+    $('ex3').innerHTML=`<p>${T(`coefficient ${cs} 代表在離準心 ${cs} 個「準心到螢幕上緣」的位置對齊。算出準心移到那裡，腰射和開鏡各要轉幾度：`,`Coefficient ${cs} matches ${cs} × (crosshair to top edge) away from the crosshair. How far you turn to put the crosshair there, in hipfire and in ADS:`)}</p><pre>${T('腰射','Hipfire')}  atan(${cs} × ${f(th)}) = atan(${f(c*th)}) = ${(a2/D).toFixed(2)}°\n${T('開鏡','ADS')}  atan(${cs} × ${f(ta)}) = atan(${f(c*ta)}) = ${(a1/D).toFixed(2)}°\n\n${T('目標倍率','target')} = ${(a1/D).toFixed(2)} ÷ ${(a2/D).toFixed(2)} = ${f(t)}</pre><p>${T(`腰射要轉 ${(a2/D).toFixed(2)}° 才到那個位置，開鏡只要轉 ${(a1/D).toFixed(2)}°。要讓手移動同樣距離剛好都到那裡，開鏡時同樣的滑鼠移動就只轉腰射的 ${(t*100).toFixed(2)}%。`,`Hipfire turns ${(a2/D).toFixed(2)}° to reach that spot, ADS only ${(a1/D).toFixed(2)}°. For the same hand movement to land there in both, ADS must turn ${(t*100).toFixed(2)}% as far as hipfire.`)}</p>`}
+  const ex=t/(xf*adj), r=Math.max(1,Math.round(ex)), eff=r*xf*adj;
+  $('ex4').innerHTML=`<p>${T('R6 實際的開鏡倍率是：','R6 computes the ADS multiplier as:')}</p><pre>${T('開鏡倍率 = 滑桿 × XFactorAiming × FOVAdj','ADS multiplier = slider × XFactorAiming × FOVAdj')}</pre><p>${T(`要讓它等於第 3 步的 ${f(t)}，反推滑桿：`,`Set it equal to ${f(t)} from step 3 and solve for the slider:`)}</p><pre>${T('滑桿','slider')} = ${f(t)} ÷ (${xf} × ${f(adj)}) = ${f(t)} ÷ ${f(xf*adj,5)} = ${ex.toFixed(2)}</pre><div class="exres"><span>${T(`四捨五入後，${o.n} 填`,`Rounded, set ${o.n} to`)}</span><b>${r}</b></div>`;
+  const err=(eff/t-1)*100;
+  $('ex5').innerHTML=`<p>${T(`填 ${r} 時，實際的開鏡倍率是 ${r} × ${xf} × ${f(adj)} = ${f(eff)}，跟目標 ${f(t)} 差 ${Math.abs(err).toFixed(2)}%。`,`With ${r}, the actual ADS multiplier is ${r} × ${xf} × ${f(adj)} = ${f(eff)}, ${Math.abs(err).toFixed(2)}% off the target ${f(t)}.`)}</p><p>${T(`換成 cm/360，腰射是 ${hipCm.toFixed(1)} 公分轉一圈，${o.n} 開鏡時是 ${hipCm.toFixed(1)} ÷ ${f(eff)} = ${(hipCm/eff).toFixed(1)} 公分。`,`In cm/360, hipfire is ${hipCm.toFixed(1)} cm per turn and ${o.n} ADS is ${hipCm.toFixed(1)} ÷ ${f(eff)} = ${(hipCm/eff).toFixed(1)} cm.`)}</p>`;
+  $('ex6').innerHTML=`<p>${T('如果選 0，第 3 步的目標倍率就直接等於 FOVAdj：','With coefficient 0, the target from step 3 is just FOVAdj:')}</p><pre>${T('滑桿','slider')} = ${f(adj)} ÷ (${xf} × ${f(adj)}) = 1 ÷ ${xf} = ${+(1/xf).toFixed(2)}</pre><p>${T(`FOVAdj 剛好約掉，所以不管哪個倍鏡、FOV 多少，結果永遠是 ${+(1/xf).toFixed(2)}。這就是為什麼 R6 的預設 50 等於 coefficient 0。`,`FOVAdj cancels out, so for every scope and FOV the answer is ${+(1/xf).toFixed(2)}. That's why R6's default of 50 equals coefficient 0.`)}</p>`;
 }
 
 function drawTop(hh){
@@ -470,8 +518,8 @@ $('gfovr').addEventListener('input',()=>{$('gfovn').value=$('gfovr').value;calc(
 $('gfovn').addEventListener('input',()=>{$('gfovr').value=$('gfovn').value;calc()});
 $('ar').addEventListener('change',()=>{$('arc').hidden=$('ar').value!=='custom';calc()});
 ['arw','arh','c','xf','dpi','hs','mu','m10','m25','m35','m80','old'].forEach(i=>$(i).addEventListener('input',calc));
-document.addEventListener('click',e=>{const l=e.target.closest('button[data-l]');if(l){setLang(l.dataset.l);return}const b=e.target.closest('button[data-c]');if(b){$('c').value=b.dataset.c;calc();return}const g=e.target.closest('button[data-g]');if(g){gc=parseFloat(g.dataset.g);calc();return}const s=e.target.closest('button[data-s]');if(s){es=+s.dataset.s;calc()}});
-function route(){const g=location.hash==='#coefficient';$('view-tool').hidden=g;$('view-coefficient').hidden=!g;$('t-tool').setAttribute('aria-current',g?'false':'page');$('t-coefficient').setAttribute('aria-current',g?'page':'false');if(!g&&location.hash==='#tool'||g)scrollTo(0,0);calc()}
+document.addEventListener('click',e=>{const l=e.target.closest('button[data-l]');if(l){setLang(l.dataset.l);return}const b=e.target.closest('button[data-c]');if(b){$('c').value=b.dataset.c;calc();return}const g=e.target.closest('button[data-g]');if(g){gc=parseFloat(g.dataset.g);calc();return}const s=e.target.closest('button[data-s]');if(s){es=+s.dataset.s;calc();return}const xb=e.target.closest('button[data-x]');if(xb){ei=+xb.dataset.x;calc()}});
+function route(){const hs=location.hash, g=hs==='#coefficient', x=hs==='#example';$('view-tool').hidden=g||x;$('view-coefficient').hidden=!g;$('view-example').hidden=!x;$('t-tool').setAttribute('aria-current',g||x?'false':'page');$('t-coefficient').setAttribute('aria-current',g?'page':'false');$('t-example').setAttribute('aria-current',x?'page':'false');if(hs==='#tool'||g||x)scrollTo(0,0);calc()}
 addEventListener('hashchange',route);
 $('reset').addEventListener('click',()=>{for(const k in DEF)$(k).value=DEF[k];$('fovr').value=DEF.fov;$('arc').hidden=true;calc();$('msg').textContent=T('已恢復預設','Defaults restored')});
 $('copy').addEventListener('click',async()=>{
