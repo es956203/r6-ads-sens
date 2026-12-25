@@ -192,7 +192,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <div>
     <div class="mgrid" id="mig"></div>
     <p class="hint" id="migv"></p>
-    <p class="hint"><span class="zh">公式：新值 = 舊值 × ADSMultiplier ÷ FOVAdjustment。舊制 ADSMultiplier 1.0x 0.6、2.5x 0.42 為官方值，3.5x 沿用 0.30；8.0x 的 0.173 為內插估計，結果僅供參考。</span><span class="en">Formula: new = old × ADSMultiplier ÷ FOVAdjustment. Old ADSMultipliers 0.6 (1.0x) and 0.42 (2.5x) are official, 3.5x reuses 0.30; 0.173 for 8.0x is an interpolated estimate, so treat that result as a starting point.</span></p>
+    <p class="hint"><span class="zh">公式：新值 = 舊值 × 舊制靈敏度倍率 ÷ FOVAdjustment。舊制靈敏度倍率（ADSMultiplier，跟下方的 FOV 倍率不同）1.0x 0.6、2.5x 0.42 為 Ubisoft 官方值。舊制沒有 3.5x 和 8.0x，分別用 3x / 4x（0.35 / 0.3）和 5x / 12x（0.22 / 0.14）的官方值線性內插為 0.325 和 0.186，結果僅供參考。</span><span class="en">Formula: new = old × old ADS multiplier ÷ FOVAdjustment. The old ADS multipliers (ADSMultiplier, not the FOV multipliers below) of 0.6 (1.0x) and 0.42 (2.5x) are Ubisoft's official values. The old system had no 3.5x or 8.0x, so those are linearly interpolated from the official 3x / 4x (0.35 / 0.3) and 5x / 12x (0.22 / 0.14) values as 0.325 and 0.186; treat those results as a starting point.</span></p>
   </div>
 </div></section>
 
@@ -402,7 +402,7 @@ pre{font-size:12px;padding:12px}
 
 <script>
 {
-const SC=[['1.0x','m10',.9,.6],['2.5x','m25',.42,.42],['3.5x','m35',.30,.30],['8.0x','m80',.137,.173]];
+const SC=[['1.0x','m10',.9,.6],['2.5x','m25',.42,.42],['3.5x','m35',.30,.325],['8.0x','m80',.137,.22-.08*3/7]];
 const YAW=0.00572957795, D=Math.PI/180;
 const $=i=>document.getElementById(i);
 const num=(i,d)=>{const v=parseFloat($(i).value);return isFinite(v)?v:d};
@@ -434,7 +434,7 @@ function calc(){
   rows=SC.map(([n,id,d,am])=>{
     const m=Math.min(Math.max(num(id,d),.001),1), s=v*m, ta=Math.tan(s/2), adj=ta/th;
     const t=ratio(c,ta,th), ex=t/(xf*adj), r=Math.max(1,Math.round(ex)), eff=r*xf*adj;
-    mg.push({n,v:am/adj*old,est:n==='8.0x'});
+    mg.push({n,v:am/adj*old,est:n==='3.5x'||n==='8.0x'});
     return {n,m,ta,sfov:s/D,ex,r,t,eff,mag:th/ta,err:(eff/t-1)*100,cm:hipCm/eff};
   });
   $('sum').innerHTML=`<span>${T('垂直 FOV','Vertical FOV')} <b>${(v/D).toFixed(1)}°</b></span><span>${T('水平 FOV','Horizontal FOV')} <b>${(h/D).toFixed(1)}°</b></span><span>coefficient <b>${c.toFixed(2)}</b></span>`+(capped?`<span class="warn">${T('水平 FOV 超過 150°，已改用修正後的垂直 FOV','Horizontal FOV is over 150°, so the corrected vertical FOV is used')}</span>`:'');
