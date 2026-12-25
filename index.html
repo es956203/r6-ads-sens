@@ -229,7 +229,7 @@ cm/360    = 914.4 ÷ (DPI × sens × 0.00572958 × MSMU/0.02)</pre>
     <div>
       <h2><span class="zh">倍率資料來源</span><span class="en">Data sources</span></h2>
       <div class="scroll"><table>
-        <thead><tr><th><span class="zh">倍數</span><span class="en">Scope</span></th><th><span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></th><th><span class="zh">來源</span><span class="en">Source</span></th><th><span class="zh">FOV <span class="tfov">74</span> 實際放大</span><span class="en">Zoom at FOV <span class="tfov">74</span></span></th></tr></thead>
+        <thead><tr><th><span class="zh">倍數</span><span class="en">Scope</span></th><th><span class="zh">FOV 倍率</span><span class="en">FOV multiplier</span></th><th><span class="zh">來源</span><span class="en">Source</span></th><th><span class="zh">FOV <span class="tfov">74</span> 實際放大</span><span class="en">Actual zoom at FOV <span class="tfov">74</span></span></th></tr></thead>
         <tbody>
           <tr><td>1.0x</td><td class="n">0.90</td><td><span class="zh">Ubisoft 官方</span><span class="en">Ubisoft (official)</span></td><td class="n tz">1.15×</td></tr>
           <tr><td>2.5x</td><td class="n">0.42</td><td><span class="zh">Ubisoft 官方</span><span class="en">Ubisoft (official)</span></td><td class="n tz">2.71×</td></tr>
@@ -292,7 +292,7 @@ cm/360    = 914.4 ÷ (DPI × sens × 0.00572958 × MSMU/0.02)</pre>
 
   <div class="ghead">
     <h2><span class="zh">開鏡靈敏度該設多少？</span><span class="en">How fast should ADS be?</span></h2>
-    <p class="lead"><span class="zh">本頁圖表都用這個 FOV，不影響換算工具。</span><span class="en">This page uses this FOV; the converter is unaffected.</span></p>
+    <p class="lead"><span class="zh">本頁圖表都用這個 FOV，不影響換算工具。</span><span class="en">Charts on this page use this FOV; the converter is unaffected.</span></p>
     <div class="gfovbox"><label for="gfovn">FOV</label><div class="row"><input type="range" id="gfovr" min="60" max="90" step="1" value="74" aria-label="FOV"><input type="number" id="gfovn" min="60" max="90" step="1" value="74"></div></div>
   </div>
 
@@ -306,8 +306,8 @@ cm/360    = 914.4 ÷ (DPI × sens × 0.00572958 × MSMU/0.02)</pre>
     <p class="hint"><span class="zh">每格都轉同樣角度，打到螢幕上中間短、邊緣長。</span><span class="en">Every step is the same turn, yet it lands short in the middle and long at the edge.</span></p>
 
     <div class="vs">
-      <div><span class="zh"><b>準心附近</b>跟腰射一樣</span><span class="en"><b>Near the crosshair</b> matches hipfire</span><em class="gv0">50</em><small><span class="zh">2.5x 要填</span><span class="en">set 2.5x to</span></small></div>
-      <div><span class="zh"><b>螢幕邊緣</b>跟腰射一樣</span><span class="en"><b>Screen edge</b> matches hipfire</span><em class="gv178">67</em><small><span class="zh">2.5x 要填</span><span class="en">set 2.5x to</span></small></div>
+      <div><span class="zh"><b>準心附近</b>跟腰射一樣</span><span class="en"><b>Near the crosshair</b> matches hipfire</span><em class="gv0">50</em><small><span class="zh">2.5x 要填</span><span class="en">2.5x setting</span></small></div>
+      <div><span class="zh"><b>螢幕邊緣</b>跟腰射一樣</span><span class="en"><b>Screen edge</b> matches hipfire</span><em class="gv178">67</em><small><span class="zh">2.5x 要填</span><span class="en">2.5x setting</span></small></div>
     </div>
   </section>
 
@@ -329,7 +329,7 @@ cm/360    = 914.4 ÷ (DPI × sens × 0.00572958 × MSMU/0.02)</pre>
   </section>
 
   <section class="panel">
-    <h2><span class="zh">3. 實際差多少</span><span class="en">3. What it means in a fight</span></h2>
+    <h2><span class="zh">3. 實際差多少</span><span class="en">3. How big the difference is</span></h2>
     <p class="zh">開鏡時用腰射的手感甩向右邊的敵人，準心會停在哪：</p>
     <p class="en">Scoped in, you flick at an enemy on the right with hipfire muscle memory. Where does the crosshair stop?</p>
     <div class="pick" id="gpick2">
@@ -378,6 +378,8 @@ header .lead{font-size:14px;margin:8px 0 0}
 pre{font-size:12px;padding:12px}
 }
 @media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.panel{padding:16px}.card{padding:12px 10px}.card .big{font-size:52px}.card dl{font-size:12px;gap:2px 6px}}
+@media(max-width:560px){:root[data-lang=en] .card .nm{font-size:12px}:root[data-lang=en] .card dl{font-size:11px;gap:2px 4px}}
+@media(max-width:345px){:root[data-lang=en] .cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div id="view-example" hidden><div class="wrap g exg">
@@ -439,7 +441,7 @@ function calc(){
   });
   $('sum').innerHTML=`<span>${T('垂直 FOV','Vertical FOV')} <b>${(v/D).toFixed(1)}°</b></span><span>${T('水平 FOV','Horizontal FOV')} <b>${(h/D).toFixed(1)}°</b></span><span>coefficient <b>${c.toFixed(2)}</b></span>`+(capped?`<span class="warn">${T('水平 FOV 超過 150°，已改用修正後的垂直 FOV','Horizontal FOV is over 150°, so the corrected vertical FOV is used')}</span>`:'');
   const mx=Math.max(100,...rows.map(o=>o.ex));
-  $('list').innerHTML=rows.map(o=>`<div class="card"><div class="nm">${T('放大倍數','Magnification')}<b>${sc(o.n)}</b></div><div class="big">${o.r}</div><div class="gauge"><div style="width:${(o.r/mx*100).toFixed(1)}%"></div></div><dl><dt>${T('精確值','Exact')}</dt><dd>${o.ex.toFixed(2)}</dd><dt>${T('實際放大','Zoom')}</dt><dd>${o.mag.toFixed(2)}×</dd><dt>${T('開鏡倍率','ADS multiplier')}</dt><dd>×${o.eff.toFixed(3)}</dd><dt>cm/360</dt><dd>${o.cm.toFixed(1)}</dd></dl>${Math.abs(o.err)>1?`<div class="note">${T('取整誤差','Rounding error')} ${o.err>0?'+':''}${o.err.toFixed(1)}%</div>`:''}${o.eff>1?`<div class="note">${T('倍率 &gt; 1，遊戲可能封頂','Multiplier &gt; 1, the game may cap it')}</div>`:''}${o.r>200?`<div class="note">${T('超過滑桿上限','Above the slider maximum')}</div>`:''}</div>`).join('');
+  $('list').innerHTML=rows.map(o=>`<div class="card"><div class="nm">${T('放大倍數','Magnification')}<b>${sc(o.n)}</b></div><div class="big">${o.r}</div><div class="gauge"><div style="width:${(o.r/mx*100).toFixed(1)}%"></div></div><dl><dt>${T('精確值','Exact')}</dt><dd>${o.ex.toFixed(2)}</dd><dt>${T('實際放大','Actual zoom')}</dt><dd>${o.mag.toFixed(2)}×</dd><dt>${T('開鏡倍率','ADS mult.')}</dt><dd>×${o.eff.toFixed(3)}</dd><dt>cm/360</dt><dd>${o.cm.toFixed(1)}</dd></dl>${Math.abs(o.err)>1?`<div class="note">${T('取整誤差','Rounding error')} ${o.err>0?'+':''}${o.err.toFixed(1)}%</div>`:''}${o.eff>1?`<div class="note">${T('倍率 &gt; 1，遊戲可能封頂','Multiplier &gt; 1, the game may cap it')}</div>`:''}${o.r>200?`<div class="note">${T('超過滑桿上限','Above the slider maximum')}</div>`:''}</div>`).join('');
   $('hip').innerHTML=`<span>${T('腰射','Hipfire')}</span><b>${hipCm.toFixed(1)} cm/360</b><span class="hint" style="margin:0">${dpi} DPI · ${T('靈敏度','sens')} ${hs} · eDPI ${Math.round(dpi*hs)}</span>`;
   $('mig').innerHTML=mg.map(o=>`<div class="mcell"><span>${T('放大倍數','Magnification')} ${sc(o.n)}</span><b>${Math.round(o.v)}</b><small>${o.v.toFixed(1)}${o.est?T(' · 估計',' · estimate'):''}</small></div>`).join('');
   $('migv').textContent=T(`依 FOV ${(v/D).toFixed(1)}°、舊 ADS ${old} 計算`,`At FOV ${(v/D).toFixed(1)}°, old ADS ${old}`);
@@ -470,11 +472,11 @@ function drawEx(v,c,xf,hipCm,ar){
   $('expick').innerHTML=rows.map((r,i)=>`<button type="button" data-x="${i}" aria-pressed="${i===ei}">${r.n}</button>`).join('');
   $('exset').innerHTML=`<span>${T('垂直 FOV','Vertical FOV')} <b>${+vd.toFixed(2)}°</b></span><span>${T('長寬比','Aspect ratio')} <b>${ar.toFixed(2)}</b></span><span>coefficient <b>${cs}</b></span><span>XFactorAiming <b>${xf}</b></span><span>${o.n} ${T('FOV 倍率','FOV multiplier')} <b>${o.m}</b></span>`;
   $('ex1').innerHTML=`<p>${T(`${o.n} 倍鏡的 FOV 倍率是 ${o.m}，開鏡 FOV 就是把你的 FOV 乘上這個倍率：`,`The ${o.n} scope's FOV multiplier is ${o.m}, so the scoped FOV is your FOV times that:`)}</p><pre>${T('開鏡 FOV','ADS FOV')} = ${+vd.toFixed(2)}° × ${o.m} = ${sf.toFixed(2)}°</pre>`;
-  $('ex2').innerHTML=`<p>${T('畫面大小跟 tan(FOV ÷ 2) 成反比，所以先算兩個 tan 值：','Image size is inversely proportional to tan(FOV ÷ 2), so first the two tangents:')}</p><pre>${T('腰射','Hipfire')}  tan(${+vd.toFixed(2)}° ÷ 2) = tan(${(vd/2).toFixed(2)}°) = ${f(th)}\n${T('開鏡','ADS')}  tan(${sf.toFixed(2)}° ÷ 2) = tan(${(sf/2).toFixed(2)}°) = ${f(ta)}\n\nFOVAdj = ${f(ta)} ÷ ${f(th)} = ${f(adj)}</pre><p>${T(`反過來 ${f(th)} ÷ ${f(ta)} = ${o.mag.toFixed(2)}，也就是開 ${o.n} 時，畫面實際放大 ${o.mag.toFixed(2)} 倍。`,`Flipped, ${f(th)} ÷ ${f(ta)} = ${o.mag.toFixed(2)}: the ${o.n} scope magnifies the image ${o.mag.toFixed(2)}×.`)}</p>`;
+  $('ex2').innerHTML=`<p>${T('畫面大小跟 tan(FOV ÷ 2) 成反比，所以先算兩個 tan 值：','Image size is inversely proportional to tan(FOV ÷ 2), so first the two tangents:')}</p><pre>${T('腰射','Hipfire')}  tan(${+vd.toFixed(2)}° ÷ 2) = tan(${(vd/2).toFixed(2)}°) = ${f(th)}\n${T('開鏡','ADS')}  tan(${sf.toFixed(2)}° ÷ 2) = tan(${(sf/2).toFixed(2)}°) = ${f(ta)}\n\nFOVAdj = ${f(ta)} ÷ ${f(th)} = ${f(adj)}</pre><p>${T(`反過來 ${f(th)} ÷ ${f(ta)} = ${o.mag.toFixed(2)}，也就是開 ${o.n} 時，畫面實際放大 ${o.mag.toFixed(2)} 倍。`,`The other way round, ${f(th)} ÷ ${f(ta)} = ${o.mag.toFixed(2)}: the ${o.n} scope magnifies the image ${o.mag.toFixed(2)}×.`)}</p>`;
   let t;
   if(c===0){t=adj;$('ex3').innerHTML=`<p>${T('coefficient 0 代表在準心對齊，目標倍率就直接等於 FOVAdj：','Coefficient 0 matches at the crosshair, so the target multiplier is simply FOVAdj:')}</p><pre>${T('目標倍率','target')} = ${f(adj)}</pre>`}
   else{const a1=Math.atan(c*ta),a2=Math.atan(c*th);t=a1/a2;
-    $('ex3').innerHTML=`<p>${T(`coefficient ${cs} 代表在離準心 ${cs} 個「準心到螢幕上緣」的位置對齊。算出準心移到那裡，腰射和開鏡各要轉幾度：`,`Coefficient ${cs} matches ${cs} × (crosshair to top edge) away from the crosshair. How far you turn to put the crosshair there, in hipfire and in ADS:`)}</p><pre>${T('腰射','Hipfire')}  atan(${cs} × ${f(th)}) = atan(${f(c*th)}) = ${(a2/D).toFixed(2)}°\n${T('開鏡','ADS')}  atan(${cs} × ${f(ta)}) = atan(${f(c*ta)}) = ${(a1/D).toFixed(2)}°\n\n${T('目標倍率','target')} = ${(a1/D).toFixed(2)} ÷ ${(a2/D).toFixed(2)} = ${f(t)}</pre><p>${T(`腰射要轉 ${(a2/D).toFixed(2)}° 才到那個位置，開鏡只要轉 ${(a1/D).toFixed(2)}°。要讓手移動同樣距離剛好都到那裡，開鏡時同樣的滑鼠移動就只轉腰射的 ${(t*100).toFixed(2)}%。`,`Hipfire turns ${(a2/D).toFixed(2)}° to reach that spot, ADS only ${(a1/D).toFixed(2)}°. For the same hand movement to land there in both, ADS must turn ${(t*100).toFixed(2)}% as far as hipfire.`)}</p>`}
+    $('ex3').innerHTML=`<p>${T(`coefficient ${cs} 代表在離準心 ${cs} 個「準心到螢幕上緣」的位置對齊。算出準心移到那裡，腰射和開鏡各要轉幾度：`,`Coefficient ${cs} sets the matching point at ${cs} × the crosshair-to-top-edge distance. How far you turn to put the crosshair there, in hipfire and in ADS:`)}</p><pre>${T('腰射','Hipfire')}  atan(${cs} × ${f(th)}) = atan(${f(c*th)}) = ${(a2/D).toFixed(2)}°\n${T('開鏡','ADS')}  atan(${cs} × ${f(ta)}) = atan(${f(c*ta)}) = ${(a1/D).toFixed(2)}°\n\n${T('目標倍率','target')} = ${(a1/D).toFixed(2)} ÷ ${(a2/D).toFixed(2)} = ${f(t)}</pre><p>${T(`腰射要轉 ${(a2/D).toFixed(2)}° 才到那個位置，開鏡只要轉 ${(a1/D).toFixed(2)}°。要讓手移動同樣距離剛好都到那裡，開鏡時同樣的滑鼠移動就只轉腰射的 ${(t*100).toFixed(2)}%。`,`Hipfire turns ${(a2/D).toFixed(2)}° to reach that spot, ADS only ${(a1/D).toFixed(2)}°. For the same hand movement to land there in both, ADS must turn ${(t*100).toFixed(2)}% as far as hipfire.`)}</p>`}
   const ex=t/(xf*adj), r=Math.max(1,Math.round(ex)), eff=r*xf*adj;
   $('ex4').innerHTML=`<p>${T('R6 實際的開鏡倍率是：','R6 computes the ADS multiplier as:')}</p><pre>${T('開鏡倍率 = 滑桿 × XFactorAiming × FOVAdj','ADS multiplier = slider × XFactorAiming × FOVAdj')}</pre><p>${T(`要讓它等於第 3 步的 ${f(t)}，反推滑桿：`,`Set it equal to ${f(t)} from step 3 and solve for the slider:`)}</p><pre>${T('滑桿','slider')} = ${f(t)} ÷ (${xf} × ${f(adj)}) = ${f(t)} ÷ ${f(xf*adj,5)} = ${ex.toFixed(2)}</pre><div class="exres"><span>${T(`四捨五入後，${o.n} 填`,`Rounded, set ${o.n} to`)}</span><b>${r}</b></div>`;
   const err=(eff/t-1)*100;
@@ -502,11 +504,11 @@ function drawTop(hh){
 
 function drawErr(o,c,th){
   const k=ratio(c,o.ta,th);
-  const pts=[[72,.1,T('緊貼準心','Right next to the crosshair'),''],[180,.25,T('離準心很近','Very close'),''],[360,.5,T('中等距離','Medium distance'),''],[720,1,T('較遠','Far'),T('＝準心到螢幕上緣','= crosshair to top edge')],[1280,1.7778,T('最遠','Farthest'),T('螢幕最右邊','far right of the screen')]];
+  const pts=[[72,.1,T('緊貼準心','Right next to the crosshair'),''],[180,.25,T('離準心很近','Very close'),''],[360,.5,T('中等距離','Medium distance'),''],[720,1,T('較遠','Far'),T('＝準心到螢幕上緣','= crosshair to top edge')],[1280,1.7778,T('最遠','Farthest'),T('螢幕最右邊','(right edge of the screen)')]];
   const res=pts.map(([px,x,a,b])=>{const need=(Math.atan(x*o.ta)/k)/Math.atan(x*th);return {px,a,b,land:1/need}});
   $('err').innerHTML=res.map(r=>{const e=(r.land-1)*100, pos=p=>`calc(15px + ${(p/1.6*100).toFixed(1)}% - ${(p/1.6*23).toFixed(1)}px)`;
-    const txt=Math.abs(e)<2?T('剛好','On target'):(e>0?T('過頭 ','Over '):T('不夠 ','Short '))+Math.abs(e).toFixed(0)+'%';
-    return `<div class="lrow"><span class="lab">${T('右邊','Right')} ${r.px} px<small>${r.a}${r.b?' '+r.b:''}</small></span><div class="ltrack"><i class="ch"></i><i class="line" style="width:calc(${(Math.max(r.land,1)/1.6*100).toFixed(1)}% - ${(Math.max(r.land,1)/1.6*23).toFixed(1)}px)"></i><i class="t" style="left:${pos(1)}"></i><i class="x" style="left:${pos(Math.min(r.land,1.58))}"></i></div><span class="v" style="color:${Math.abs(e)<2?'#2e9e5b':'var(--acc)'}">${txt}</span></div>`}).join('');
+    const q=Math.abs(e).toFixed(0)+'%', txt=Math.abs(e)<2?T('剛好','On target'):e>0?T('過頭 '+q,q+' too far'):T('不夠 '+q,q+' short');
+    return `<div class="lrow"><span class="lab">${T('右邊 '+r.px+' px',r.px+' px to the right')}<small>${r.a}${r.b?' '+r.b:''}</small></span><div class="ltrack"><i class="ch"></i><i class="line" style="width:calc(${(Math.max(r.land,1)/1.6*100).toFixed(1)}% - ${(Math.max(r.land,1)/1.6*23).toFixed(1)}px)"></i><i class="t" style="left:${pos(1)}"></i><i class="x" style="left:${pos(Math.min(r.land,1.58))}"></i></div><span class="v" style="color:${Math.abs(e)<2?'#2e9e5b':'var(--acc)'}">${txt}</span></div>`}).join('');
 }
 
 function draw(c){
